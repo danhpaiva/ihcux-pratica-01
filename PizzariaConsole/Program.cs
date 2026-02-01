@@ -1,4 +1,5 @@
-﻿Console.Title = "Pizzaria Express - Interface de Autoatendimento";
+﻿using System;
+Console.Title = "Pizzaria Express - Interface de Autoatendimento";
 
 bool operando = true;
 
@@ -30,58 +31,86 @@ while (operando)
   }
 }
 
-static void FluxoPedido()
+void FluxoPedido()
 {
+  const string SAIR = "C";
+  string instrucaoSair = $"\n(Ou digite '{SAIR}' para cancelar o pedido atual)";
+
+  // --- PASSO 1: TAMANHO ---
   Console.Clear();
   Console.WriteLine("=== PASSO 1: ESCOLHA O TAMANHO ===");
-  Console.WriteLine("P - Pequena (4 fatias)");
-  Console.WriteLine("M - Média (6 fatias)");
-  Console.WriteLine("G - Grande (8 fatias)");
-  Console.Write("\nDigite a letra correspondente: ");
+  Console.WriteLine("P - Pequena | M - Média | G - Grande");
+  Console.WriteLine(instrucaoSair);
+  Console.Write("\nDigite a letra: ");
   string tamanho = Console.ReadLine().ToUpper();
 
-  // IHC: Validação de entrada para evitar que o sistema avance com dados nulos
+  if (tamanho == SAIR) { if (ConfirmarCancelamento()) return; else { FluxoPedido(); return; } }
+
   if (tamanho != "P" && tamanho != "M" && tamanho != "G")
   {
-    NotificarErro("Tamanho não reconhecido. Retornando ao menu.");
+    NotificarErro("Tamanho inválido.");
+    FluxoPedido(); // Reinicia o fluxo para evitar que o usuário se perca
     return;
   }
 
+  // --- PASSO 2: SABOR ---
   Console.Clear();
-  Console.WriteLine($"--- VOCÊ ESCOLHEU O TAMANHO: {tamanho} ---");
+  Console.WriteLine($"--- TAMANHO SELECIONADO: {tamanho} ---");
   Console.WriteLine("=== PASSO 2: ESCOLHA O SABOR ===");
-  Console.WriteLine("1. Margherita (Tomate, Manjericão, Queijo)");
-  Console.WriteLine("2. Pepperoni (Pepperoni, Queijo, Orégano)");
-  Console.WriteLine("3. Frango com Catupiry");
-  Console.Write("\nDigite o número do sabor: ");
-  string sabor = Console.ReadLine();
+  Console.WriteLine("1. Margherita | 2. Pepperoni | 3. Frango com Catupiry");
+  Console.WriteLine(instrucaoSair);
+  Console.Write("\nDigite o número: ");
+  string sabor = Console.ReadLine().ToUpper();
 
-  // Simulação de processamento (Feedback visual)
-  Console.WriteLine("\nProcessando seu pedido...");
-  System.Threading.Thread.Sleep(3500);
+  if (sabor == SAIR) { if (ConfirmarCancelamento()) return; }
+
+  // Feedback visual de processamento
+  Console.WriteLine("\n[IHC] Verificando disponibilidade dos ingredientes...");
+  System.Threading.Thread.Sleep(1500);
 
   ExibirConfirmacao(tamanho, sabor);
 }
 
-static void ExibirConfirmacao(string t, string s)
+// Nova funcionalidade: Prevenção de Erro (Heurística de Nielsen)
+bool ConfirmarCancelamento()
+{
+  Console.ForegroundColor = ConsoleColor.Red;
+  Console.Write("\n⚠️ Tem certeza que deseja cancelar o pedido? (S/N): ");
+  Console.ResetColor();
+  string resposta = Console.ReadLine().ToUpper();
+
+  if (resposta == "S")
+  {
+    Console.WriteLine("\nPedido cancelado. Voltando ao menu...");
+    System.Threading.Thread.Sleep(1000);
+    return true;
+  }
+  return false;
+}
+
+void ExibirConfirmacao(string t, string s)
 {
   Console.Clear();
   Console.BackgroundColor = ConsoleColor.DarkGreen;
   Console.WriteLine("========================================");
-  Console.WriteLine("        PEDIDO CONFIRMADO!             ");
+  Console.WriteLine("        PEDIDO FINALIZADO COM SUCESSO!  ");
   Console.WriteLine("========================================");
   Console.ResetColor();
 
-  string saborNome = (s == "1") ? "Margherita" : (s == "2") ? "Pepperoni" : "Frango/Catupiry";
+  string saborNome = s switch
+  {
+    "1" => "Margherita",
+    "2" => "Pepperoni",
+    "3" => "Frango com Catupiry",
+    _ => "Especial do Chef"
+  };
 
   Console.WriteLine($"\nResumo: Pizza {t} de {saborNome}.");
-  Console.WriteLine("Tempo estimado: 30-40 minutos.");
-  Console.WriteLine("\nObrigado pela preferência!");
-  Console.WriteLine("\nPressione qualquer tecla para finalizar.");
+  Console.WriteLine("Pressione qualquer tecla para voltar ao início.");
   Console.ReadKey();
 }
 
-static void NotificarErro(string mensagem)
+void NotificarErro(string mensagem)
 {
   Console.ForegroundColor = ConsoleColor.Yellow;
   Console.WriteLine($"\n[AVISO]: {mensagem}");
@@ -90,19 +119,18 @@ static void NotificarErro(string mensagem)
   Console.ReadKey();
 }
 
-static void ExibirPromocoes()
+void ExibirPromocoes()
 {
   Console.Clear();
   Console.WriteLine(">>> PROMOÇÕES DE HOJE <<<");
   Console.WriteLine("- Terça em Dobro: Peça uma G e ganhe uma P.");
-  Console.WriteLine("- Taxa de entrega grátis para o Centro.");
   Console.WriteLine("\nPressione qualquer tecla para voltar.");
   Console.ReadKey();
 }
 
-static void ExibirCabecalho()
+void ExibirCabecalho()
 {
   Console.WriteLine("****************************************");
-  Console.WriteLine("* PIZZARIA EXPRESS            *");
+  Console.WriteLine("* PIZZARIA EXPRESS           *");
   Console.WriteLine("****************************************\n");
 }
